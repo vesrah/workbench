@@ -90,12 +90,14 @@ MAT = {
     ('NEW', 'ply'): flat_material('new_ply', (0.98, 0.90, 0.76)),
     ('OLD', 'pine'): flat_material('old_pine', (0.90, 0.90, 0.90)),
     ('OLD', 'ply'): flat_material('old_ply', (0.88, 0.88, 0.88)),
+    ('NEW', 'mdf'): flat_material('new_mdf', (0.86, 0.76, 0.62)),
+    ('OLD', 'mdf'): flat_material('old_mdf', (0.85, 0.85, 0.85)),
     ('METAL', 'metal'): flat_material('metal', (0.78, 0.80, 0.84)),
 }
 
 # ---------- poses ----------
 # The front side frame lying on its back, outer face up, legs pointing away.
-FLAT = Matrix.Translation((0, -M.POST / 2, -310)) @ Matrix.Rotation(math.radians(-90), 4, 'X')
+FLAT = Matrix.Translation((0, -M.FRAME_TOP_MM / 2, -310)) @ Matrix.Rotation(math.radians(-90), 4, 'X')
 POSES = {'stand': Matrix.Identity(4), 'flat': FLAT}
 
 
@@ -211,6 +213,14 @@ def build(shot):
                 mod = ob.modifiers.new('hole', 'BOOLEAN')
                 mod.object = cut
                 mod.operation = 'DIFFERENCE'
+        for i, (x0, x1, y0, y1) in enumerate(p.get('notches', ())):
+            o = offsets.get(pid, Vector((0, 0, 0)))
+            cut = make_box(f'notch{i}', Vector((x0 - 1 + o.x, y0 - 1 + o.y, lo.z - 5)),
+                           Vector((x1 + 1 + o.x, y1 + 1 + o.y, hi.z + 5)), pose, 'CUT', None)
+            cut.hide_render = True
+            mod = ob.modifiers.new('notch', 'BOOLEAN')
+            mod.object = cut
+            mod.operation = 'DIFFERENCE'
     cs = shot.get('casters')
     if cs:
         off = Vector(cs.get('offset', (0, 0, 0)))

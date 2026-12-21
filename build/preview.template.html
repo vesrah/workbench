@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>92 in workbench frame</title>
+<meta name="claude:search" content="An interactive 3D preview of a 92 by 22 inch 2x4 workbench frame with three pairs of legs and a split plywood lower shelf. Turn the model, hide the plywood or screws, and tap a part to name it. Below are the board-by-board 2x4 cutting plan, plywood sheet layouts and the deck screw list, like a woodworking plan or cut sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1d1a16,#efe8dc);--mut:light-dark(#6b6358,#a89e90);--pine:light-dark(#f2d9a6,#c9a66b);--ply:light-dark(#e7c98f,#b38f55);--line:light-dark(#d8cfc0,#3a342c);--acc:#c0271d;--band:light-dark(#f6efe2,#211c16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+main{max-width:1240px;margin:0 auto;padding:0 20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:28px 0 6px;font-weight:800}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 18px;font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:stretch}
+#view{position:relative;height:min(58vh,560px);min-height:340px;background:var(--band);border-radius:6px;overflow:hidden;touch-action:none}
+#view canvas{display:block}
+#tip{position:absolute;left:12px;bottom:12px;background:var(--bg);border:1px solid var(--line);padding:6px 10px;border-radius:4px;font-size:14px;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+button,label.tog{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,label.tog:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+label.tog input{width:18px;height:18px;accent-color:var(--acc)}
+aside ul{margin:0;padding:0;list-style:none}
+aside li{padding:10px 0;border-bottom:1px solid var(--line)}
+aside li b{display:block}
+aside .big{font-size:40px;font-weight:800;line-height:1}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.board{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.bar{display:flex;height:40px;border:1px solid var(--ink);border-radius:2px;overflow:hidden;background:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px)}
+.bar span{background:var(--pine);border-right:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;color:#1d1a16}
+.n{font-weight:800;font-size:18px}
+.sheets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.sheet{position:relative;border:1px solid var(--ink);background:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px)}
+.sheet div{position:absolute;background:var(--ply);border:1px solid #1d1a16;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;color:#1d1a16;line-height:1.2;padding:2px}
+.cap{font-size:14px;color:var(--mut);margin:6px 0 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.badge{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.ok{color:var(--acc);font-weight:700}
+footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero,.sheets,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>92″ workbench frame, three leg pairs</h1>
+<p class="sub">{{FRAME}} high frame in 2×4s, deck-screwed, no casters. {{TOPLINE}} Adapted from mikecann/workbench.</p>
+<div class="hero">
+  <div>
+    <div id="view"><div id="tip">Drag to turn · tap a part to name it</div></div>
+    <div class="ctl">
+      <button id="iso">Front corner</button>
+      <button id="front">Front</button>
+      <button id="back">Back</button>
+      <button id="end">End</button>
+      <label class="tog"><input type="checkbox" id="top" checked> Top</label>
+      <label class="tog"><input type="checkbox" id="ply" checked> Plywood</label>
+      <label class="tog"><input type="checkbox" id="scr"> Screws</label>
+    </div>
+  </div>
+  <aside>
+    <ul>
+      <li><span class="big" id="nb"></span><b>2×4 × 8 ft boards</b></li>
+      <li><span class="big" id="ns"></span><b>screws</b></li>
+      <li><b>What changed</b>Frame 92″ × 22″. Casters gone, so the legs stand on the floor. Bolts swapped for four 2½″ deck screws per joint, glued. Plywood end panels from the shelf up. A 3/4″ MDF top, flush at the back and sides, overhanging the front. A middle leg pair, with a one-piece shelf running out to the ends, notched round all six legs, on flat 2×4 supports at each end. Feet 3½″. Two 2×4 back boards: one on the shelf line, one doubling the back upper rail, with a 1/8″ ply back panel between them.</li>
+      <li><b>Model check</b><span id="audit"></span></li>
+    </ul>
+  </aside>
+</div>
+
+<section>
+  <h2>Cut the 2×4s</h2>
+  <p class="sub">Eight-foot boards, ⅛″ kerf. Cut the longest pieces first. Hatching is offcut.</p>
+  <div id="boards"></div>
+  <div class="scroll" style="margin-top:24px"><table class="stack"><thead><tr><th>Part</th><th>Name</th><th>Length</th><th>Qty</th></tr></thead><tbody id="cuts"></tbody></table></div>
+</section>
+
+<section>
+  <h2>Cut the plywood</h2>
+  <p class="sub">15/32″ ply (sold as ½″): {{PLY_NOTE}}.</p>
+  <div class="sheets" id="sheets"></div>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Screws</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Screw</th><th>Need</th><th>Where</th></tr></thead><tbody id="hw"></tbody></table></div>
+    <p class="cap">Buy about 10% extra. Exterior wood glue goes on every lamination and rail-to-leg joint.</p>
+  </div>
+  <div>
+    <h2>Build order</h2>
+    <ol>
+      <li>Lay three posts <b>C</b> flat, then the long rails <b>B</b>, spacers <b>D</b> and feet <b>E</b> on top as the outer layer. Glue and screw. Make two frames.</li>
+      <li>Drive four 2½″ screws through each rail into each post, in a square 1¾″ apart.</li>
+      <li>Stand the frames up. Fit six upper cross rails <b>F</b> with two 3½″ screws through the long rail into each end. Then the six lower ones.</li>
+      <li>{{BUILD_LAST}}</li>
+    </ol>
+  </div>
+</section>
+<footer>Nobody has load-tested this. Check the joints before mounting a vice or a machine. Regenerate this page with <code>python3 build/make_preview.py</code> after changing <code>build/model.py</code>.</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inch = mm => (mm / 25.4);
+
+$('nb').textContent = D.nboards;
+$('ns').textContent = D.hw.reduce((a, h) => a + h.n, 0);
+$('audit').innerHTML = D.problems.length
+  ? esc(D.problems.length + ' problems: ' + D.problems.join('; '))
+  : `<span class="ok">No clashes.</span> ${D.parts.length} parts, every screw tip ends in timber, closest screws ${(D.gap / 25.4).toFixed(2)}″ apart.`;
+
+// ---- boards ----
+$('boards').innerHTML = D.boards.map(b => `<div class="board"><span class="n">${b.n}×</span><div class="bar">${
+  b.cuts.map(([l, v]) => `<span style="width:${v / 96 * 100}%" title="${esc(D.names[l])}">${esc(l)} ${v}″</span>`).join('')
+}</div></div>`).join('');
+$('cuts').innerHTML = D.cuts.map(c => `<tr><td><span class="badge">${esc(c.l)}</span></td><td>${esc(c.name)}</td><td>${esc(c.len)}</td><td>${c.n}</td></tr>`).join('');
+
+// ---- ply sheets, simple row packing ----
+$('sheets').innerHTML = D.ply.map(s => {
+  let x = 0, y = 0, rowH = 0;
+  const boxes = s.cuts.map(c => {
+    if (x + c.a > s.W + 0.01) { x = 0; y += rowH + 0.125; rowH = 0; }
+    const clip = c.o ? `clip-path:polygon(${c.o.map(([u, v]) => `${u / c.a * 100}% ${100 - v / c.b * 100}%`).join(',')});` : '';
+    const b = `<div style="left:${x / s.W * 100}%;top:${y / s.H * 100}%;width:${c.a / s.W * 100}%;height:${c.b / s.H * 100}%;${clip}">${esc(c.l)} · ${esc(D.names[c.l])}<br>${esc(c.t)}</div>`;
+    x += c.a + 0.125; rowH = Math.max(rowH, c.b);
+    return b;
+  }).join('');
+  return `<div><div class="sheet" style="aspect-ratio:${s.W}/${s.H}">${boxes}</div><p class="cap">${esc(s.sheet)}</p></div>`;
+}).join('');
+
+$('hw').innerHTML = D.hw.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${h.n}</td><td>${esc(h.use)}</td></tr>`).join('');
+
+// ---- 3D ----
+const view = $('view'), tip = $('tip');
+if (!window.THREE) { tip.textContent = '3D view could not load.'; }
+else {
+  const scene = new THREE.Scene();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  view.prepend(renderer.domElement);
+  const cam = new THREE.PerspectiveCamera(30, 1, 10, 50000);
+  cam.up.set(0, 0, 1);
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+  ctl.target.set(0, 0, 420);
+  ctl.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(1500, -2500, 3000); scene.add(sun);
+
+  const mat = {
+    pine: new THREE.MeshLambertMaterial({ color: 0xf0d39b }),
+    ply: new THREE.MeshLambertMaterial({ color: 0xdcb878 }),
+    mdf: new THREE.MeshLambertMaterial({ color: 0xa98a68 }),
+    hi: new THREE.MeshLambertMaterial({ color: 0xe0604f }),
+    steel: new THREE.MeshLambertMaterial({ color: 0x8c8f96 }),
+  };
+  const edge = new THREE.LineBasicMaterial({ color: 0x2a241c });
+  const meshes = [], plyGroup = new THREE.Group(), topGroup = new THREE.Group(), scrGroup = new THREE.Group();
+  scene.add(plyGroup, topGroup, scrGroup);
+  for (const p of D.parts) {
+    let g;
+    if (p.o) {
+      // a notched sheet: extrude its plan outline by its thickness
+      const sh = new THREE.Shape(p.o.map(([u, v]) => new THREE.Vector2(u, v)));
+      g = new THREE.ExtrudeGeometry(sh, { depth: p.s[2], bevelEnabled: false }).translate(0, 0, -p.s[2] / 2);
+    } else g = new THREE.BoxGeometry(...p.s);
+    const m = new THREE.Mesh(g, mat[p.k]);
+    m.position.set(...p.c);
+    m.userData = p;
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), edge));
+    (p.k === 'ply' ? plyGroup : p.k === 'mdf' ? topGroup : scene).add(m);
+    meshes.push(m);
+  }
+  const Z = new THREE.Vector3(0, 1, 0);
+  for (const s of D.screws) {
+    const g = new THREE.CylinderGeometry(s.r, s.r, s.L, 8);
+    const m = new THREE.Mesh(g, mat.steel);
+    const d = new THREE.Vector3(...s.d);
+    m.quaternion.setFromUnitVectors(Z, d);
+    m.position.set(...s.h).addScaledVector(d, s.L / 2);
+    scrGroup.add(m);
+  }
+  scrGroup.visible = false;
+
+  const views = { iso: [2300, -3400, 1900], back: [-2300, 3400, 1900], front: [0, -5200, 450], end: [4400, 0, 600] };
+  const go = k => { cam.position.set(...views[k]); ctl.target.set(0, 0, 420); ctl.update(); };
+  for (const k in views) $(k).addEventListener('click', () => go(k));
+  go(location.hash === '#back' ? 'back' : 'iso');
+  $('ply').addEventListener('change', e => { plyGroup.visible = e.target.checked; });
+  $('top').addEventListener('change', e => { topGroup.visible = e.target.checked; });
+  $('scr').addEventListener('change', e => {
+    scrGroup.visible = e.target.checked;
+    for (const k of ['pine', 'ply', 'mdf']) { mat[k].transparent = e.target.checked; mat[k].opacity = e.target.checked ? 0.35 : 1; mat[k].depthWrite = !e.target.checked; }
+  });
+
+  // tap to name a part
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let picked = null, down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ptr, cam);
+    const hit = ray.intersectObjects(meshes.filter(m => m.parent.visible), false)[0];
+    if (picked) picked.material = mat[picked.userData.k];
+    picked = hit ? hit.object : null;
+    if (picked) {
+      picked.material = mat.hi;
+      const p = picked.userData, dims = [...p.s].sort((a, b) => b - a).map(v => (Math.round(inch(v) * 16) / 16) + '″');
+      tip.textContent = `${p.l} · ${D.names[p.l]} · ${dims.join(' × ')}`;
+    } else tip.textContent = 'Drag to turn · tap a part to name it';
+  });
+
+  const size = () => {
+    const w = view.clientWidth, h = view.clientHeight;
+    renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+    cam.aspect = w / h; cam.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(size); ro.observe(view); size();
+  const loop = () => { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); };
+  loop();
+}
+}
+</script>
+</body>
+</html>

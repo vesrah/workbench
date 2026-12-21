@@ -1,46 +1,89 @@
-# Workbench
+# Workbench, 92″ three-leg-pair version
 
-A 1600 × 900 × 850 mm mobile workbench with a pine frame, plywood top and shelf, and levelling casters. It comes with a 19-page, picture-first build guide in the style of IKEA instructions.
+A 92 in workbench with a 2×4 frame, held together with deck screws and glue. It has three pairs of legs, a one-piece plywood shelf, plywood end panels, a 1/8 in plywood back and a 3/4 in MDF top. There are no casters.
 
-There's a short video of the build here: [I got Opus 5.5 to plan my first proper woodworking project](https://youtube.com/shorts/RM9BaDnaoLQ).
+This is adapted from [mikecann/workbench](https://github.com/mikecann/workbench), a 1600 × 900 mm metric bench with casters, bolts and an 18 mm ply top. The original has a short build video: [I got Opus 5.5 to plan my first proper woodworking project](https://youtube.com/shorts/RM9BaDnaoLQ).
 
-![Cover of the build guide](cover.png)
+**[Open the 3D preview](preview.html)** (download it and open it in a browser). Turn the model, hide the plywood or show every screw, and tap a part to name it. It also has the cutting plans, screw list and build order.
 
-**[Download the build guide (PDF)](workbench-build-guide.pdf)**
+> The build guide PDF, `cover.png`, `renders/` and `workbench.blend` still show the original metric bench. They haven't been regenerated for this version yet. Use the preview and `python3 build/model.py` for this one.
 
-Print it on A4 landscape at 100%. The hardware page then shows every bolt and screw at real size, so you can hold a screw against the page to check it.
+## Overall size
+
+- Overall: 92-15/16 in long × 25 in deep × 36-3/4 in high
+- Top: 3/4 in MDF, 92-15/16 × 25 in. Flush with the back and the end panels, overhanging the front by 1-1/2 in
+- Frame: 92 × 22 in, 36 in to the top of the rails. With the end panels and back boards it is 92-15/16 × 23-1/2 in
 
 ## What you need
 
-- Four 4.8 m lengths of 90 × 45 H3 treated pine
-- One sheet of 18 mm marine ply (2440 × 1220) and one sheet of 12 mm ply (2400 × 1200)
-- 16 M8 × 120 bolts, 14G batten screws, 8G countersunk screws, glue
-- Four POWERTEC 17300 levelling casters
+- 13 × 2×4 at 8 ft
+- One 4 × 8 ft sheet of 15/32 in ("1/2 in") plywood: the shelf and both end panels
+- One 4 × 8 ft sheet of 1/8 in plywood: the back panel
+- One 4 × 8 ft sheet of 3/4 in MDF: the top
+- Screws, plus about 10% spare:
+  - 48 × #10 × 3-1/2 in deck screws: through the long rails into the cross rail ends
+  - 106 × #9 × 2-1/2 in deck screws: rail-to-leg joints, laminating the legs, the back boards and shelf supports
+  - 118 × #8 × 1-5/8 in deck screws: shelf, end panels and top
+  - 18 × #6 × 3/4 in washer-head screws: the 1/8 in back panel
+- Exterior wood glue
 
-The guide has the full shopping list with Bunnings item numbers. It came to about $600 AUD in September 2026, plus a few drill bits if you don't have them. It also has cutting plans for the pine and both plywood sheets.
+## Parts
+
+| Part | What | Size | Qty |
+|---|---|---|---|
+| B | Long rail | 2×4, 92 in | 4 |
+| C | Post | 2×4, 36 in | 6 |
+| D | Spacer | 2×4, 25-1/2 in | 6 |
+| E | Foot | 2×4, 3-1/2 in | 6 |
+| F | Cross rail | 2×4, 19 in | 12 |
+| K | Back board | 2×4, 92 in | 2 |
+| M | Shelf support | 2×4, 16 in, laid flat | 2 |
+| A | Top | 3/4 MDF, 92-15/16 × 25 in | 1 |
+| G | Shelf | 15/32 ply, 92 × 22 in, notched round all six legs | 1 |
+| H | End panel | 15/32 ply, 29 × 23-1/2 in | 2 |
+| L | Back panel | 1/8 ply, 92 × 21-1/2 in | 1 |
 
 ## How it's built
 
-Each leg is two layers of pine glued and screwed together. The long rails sit in gaps in the outer layer and are bolted straight through, so the top and shelf bear on timber rather than hanging on screws. Cross rails are screwed between the frames, and plywood end panels and a rear brace keep it square.
+Each leg is two layers of 2×4: a full-height post, with a foot and a spacer outside it. The long rails sit in the gaps in that outer layer, at 3-1/2 in and 32-1/2 in off the floor. Each rail is glued and held to each post with four 2-1/2 in screws in a square. Six cross rails per level are screwed between the front and back frames: two at each end leg, two either side of the middle leg, and two mid-bay.
+
+The shelf is one piece of ply. It is notched round the middle legs and at all four corners round the end legs, so it runs out flush with the ends. Flat 2×4 supports between the end posts carry its ends.
+
+On the back, one 2×4 runs along the shelf line and a second is doubled onto the back upper rail. The 1/8 in back panel fills the gap between them. Plywood end panels cover each end from the bottom of the shelf to the top. The MDF top is screwed down into both upper long rails and every upper cross rail. Pilot and countersink each screw, and keep them at least 1 in from the edges, because MDF splits.
+
+### Order that matters
+
+The one-piece shelf can only go in from the top, before the **front upper long rail** is fitted. Build the front frame without its upper rail. Join the frames with the lower cross rails, and screw in the end shelf supports. Then lower the shelf in, back edge first and tilted, under the back upper rail; its notches slide down round the legs. Fit the front upper rail and the upper cross rails, square the frame, and screw the shelf down. The back boards, back panel and end panels go on next, and the top last.
 
 ## Making changes
 
-Every size lives in one file, so you can change the bench and regenerate the whole guide.
+Every size and option lives in `build/model.py`, written in inches. Switches near the top turn parts on and off:
+
+| Setting | What it does |
+|---|---|
+| `LENGTH`, `DEPTH`, `FRAME_TOP` | Outside size of the pine frame and its height |
+| `LOW_Z` | Height of the lower rail, which sets the foot and shelf height |
+| `SHELF_ONE_PIECE` | One notched shelf, or two panels that slide in from the front |
+| `SHELF_TO_ENDS` | Shelf runs out to the outside of the end legs, on flat supports |
+| `BACK_BOARDS` | The two 2×4s on the back |
+| `BACK_PANEL` | The 1/8 in back panel |
+| `END_PANELS` | The plywood end panels |
+| `TOP`, `T_TOP`, `TOP_D` | The MDF top, its thickness and depth. It sits flush at the back and sides and overhangs the front |
+| `OUTSIDE_PLY` | The original plywood rear brace. It can't be used with the back boards |
 
 | File | What it does |
 |---|---|
-| `build/model.py` | All part sizes, fixing positions, the pine cutting plan and a clash check. Run `python3 build/model.py` to check the cut list matches the parts. |
-| `build/render.py` | Draws the line-art renders in Blender 5.2 with Freestyle. Run `blender -b --factory-startup --python build/render.py`. Add `-- save` to write `workbench.blend`. |
+| `build/model.py` | All part sizes, screw positions, the 2×4 and plywood cutting plans, and a clash check. Run `python3 build/model.py` to check that no parts overlap, every screw tip ends in timber, and the cut list matches the parts. |
+| `build/make_preview.py` | Writes `preview.html` from the model. Run `python3 build/make_preview.py` after any change. |
+| `build/render.py` | Draws the guide's line-art renders in Blender 5.2 with Freestyle. Run `blender -b --factory-startup --python build/render.py`. Not yet run for this version. |
 | `build/shots.py` | Camera angles and highlighted parts for each render. |
-| `build/make_pages.py` | Builds the A4 pages as SVG in `pages/`. Run `python3 build/make_pages.py`. |
+| `build/make_pages.py` | Builds the A4 guide pages as SVG in `pages/`. Its text still describes the original bench. |
 | `build/snap.sh` | Prints the pages to the PDF with headless Chrome. macOS paths. |
-
-`renders/` holds the current renders, so you only need Blender if you change the geometry or camera angles.
 
 ## A word of caution
 
-This is a DIY bench for general jobs. Nobody has load-tested it. Don't stand on it, and check the fixings before mounting a big vice or machine. The pine is H3 treated, so wear a mask when cutting and don't burn the offcuts.
+This is a DIY bench for general jobs. Nobody has load-tested it. Don't stand on it, and check the joints before mounting a big vice or machine. If you use pressure-treated lumber, wear a mask when cutting and don't burn the offcuts.
 
 ## License
 
-The code is under the [MIT License](LICENSE). The build guide, renders and model are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You can share and adapt them, including commercially, as long as you credit the original.
+The code is under the [MIT License](LICENSE). The build guide, renders and model are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from the original by Mike Cann at [mikecann/workbench](https://github.com/mikecann/workbench). You can share and adapt them, including commercially, as long as you credit the original.
