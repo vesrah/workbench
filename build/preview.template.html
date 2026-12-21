@@ -45,10 +45,46 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
 .ok{color:var(--acc);font-weight:700}
 footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+#shots{display:none}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.figs figure{margin:0;break-inside:avoid}
+.figs img{width:100%;display:block;border:1px solid var(--line);border-radius:4px}
+.figs figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+@media print{
+  @page{size:letter;margin:0.5in}
+  :root,:root[data-theme]{color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:11pt;line-height:1.4}
+  main{max-width:none;padding:0}
+  h1{font-size:24pt;margin:0 0 4px}
+  h2{font-size:16pt;margin:0 0 8px;break-after:avoid}
+  .sub{font-size:11pt;margin-bottom:10px}
+  #view,.ctl,#printbtn{display:none!important}
+  .hero{display:block}
+  aside ul{columns:2;column-gap:24px}
+  aside li{break-inside:avoid;padding:6px 0}
+  aside .big{font-size:28pt}
+  #shots{display:block}
+  section{padding:16px 0;break-inside:auto}
+  .board,.sheet,.sheets>div,tr,li{break-inside:avoid}
+  .bar{height:28px}
+  .sheets{gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .sheet div{font-size:9pt}
+  .figs{grid-template-columns:1fr 1fr!important}
+  .two{display:block}
+  .two>div+div{margin-top:16px}
+  .stack thead{display:table-header-group!important}
+  .stack tr{display:table-row!important}
+  .stack td{display:table-cell!important;padding:6px 8px!important;border-bottom:1px solid var(--line)!important}
+  .stack td::before{content:none!important}
+  th,td{padding:6px 8px}
+  .scroll{overflow:visible}
+  footer{padding:12px 0 0}
+}
 @media(max-width:860px){.hero,.sheets,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script data-keep>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <main>
@@ -65,6 +101,7 @@ footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
       <label class="tog"><input type="checkbox" id="top" checked> Top</label>
       <label class="tog"><input type="checkbox" id="ply" checked> Plywood</label>
       <label class="tog"><input type="checkbox" id="scr"> Screws</label>
+      <button id="printbtn" hidden>Print</button><span id="printmsg" class="cap"></span>
     </div>
   </div>
   <aside>
@@ -76,6 +113,11 @@ footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
     </ul>
   </aside>
 </div>
+
+<section id="shots">
+  <h2>Views</h2>
+  <div class="figs" id="figs"></div>
+</section>
 
 <section>
   <h2>Cut the 2×4s</h2>
@@ -109,9 +151,9 @@ footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
 <footer>Nobody has load-tested this. Check the joints before mounting a vice or a machine. Regenerate this page with <code>python3 build/make_preview.py</code> after changing <code>build/model.py</code>.</footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script>
+<script data-keep src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script data-keep src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script data-keep>
 {
 const D = /*DATA*/null;
 const $ = id => document.getElementById(id);
@@ -142,6 +184,29 @@ $('sheets').innerHTML = D.ply.map(s => {
   }).join('');
   return `<div><div class="sheet" style="aspect-ratio:${s.W}/${s.H}">${boxes}</div><p class="cap">${esc(s.sheet)}</p></div>`;
 }).join('');
+
+// ---- print: the claude.ai frame blocks print(), so there the button saves a copy that prints itself ----
+{
+  const btn = $('printbtn'), msg = $('printmsg');
+  if (self === top) { btn.hidden = false; btn.onclick = () => print(); }
+  else (window.claude?.use?.('downloads') ?? Promise.resolve(null)).then(dl => {
+    if (!dl) return;
+    btn.textContent = 'Save printable copy'; btn.hidden = false;
+    btn.onclick = async () => {
+      const doc = document.documentElement.cloneNode(true);
+      doc.querySelectorAll('canvas, script:not([data-keep])').forEach(e => e.remove());
+      const b = doc.querySelector('#printbtn'); b.textContent = 'Print'; b.removeAttribute('hidden');
+      doc.querySelector('#printmsg').textContent = '';
+      const auto = document.createElement('script');
+      auto.textContent = "addEventListener('load',()=>setTimeout(print,800))";
+      doc.querySelector('body').append(auto);
+      try {
+        await dl.save({ filename: 'workbench-plan.html', data: '<!DOCTYPE html>\n' + doc.outerHTML });
+        msg.textContent = 'Saved. Open workbench-plan.html in your browser and it opens the print dialog.';
+      } catch (e) { msg.textContent = e?.code === 'declined' ? '' : 'Could not save the copy here.'; }
+    };
+  });
+}
 
 $('hw').innerHTML = D.hw.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${h.n}</td><td>${esc(h.use)}</td></tr>`).join('');
 
@@ -232,6 +297,25 @@ else {
     cam.aspect = w / h; cam.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(size); ro.observe(view); size();
+  // still pictures for the printed page
+  const snap = (k, showTop, showPly, zoom) => {
+    const W = 1400, H = 760;
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+    cam.aspect = W / H; cam.updateProjectionMatrix(); go(k);
+    cam.position.sub(ctl.target).multiplyScalar(zoom).add(ctl.target); cam.lookAt(ctl.target);
+    const was = [topGroup.visible, plyGroup.visible, scrGroup.visible];
+    topGroup.visible = showTop; plyGroup.visible = showPly; scrGroup.visible = false;
+    renderer.render(scene, cam);
+    const url = renderer.domElement.toDataURL('image/png');
+    [topGroup.visible, plyGroup.visible, scrGroup.visible] = was;
+    return url;
+  };
+  const figs = [['iso', true, true, 'Front corner', 0.8], ['back', true, true, 'Back corner', 0.8],
+                ['end', true, true, 'Right end', 0.75], ['iso', false, false, 'Frame only, top and plywood off', 0.8]];
+  const keep = [cam.position.clone(), ctl.target.clone()];
+  $('figs').innerHTML = figs.map(([k, t, p, c, z]) => `<figure><img alt="${esc(c)}" src="${snap(k, t, p, z)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  cam.position.copy(keep[0]); ctl.target.copy(keep[1]); size();
   const loop = () => { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); };
   loop();
 }

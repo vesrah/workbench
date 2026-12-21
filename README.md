@@ -6,7 +6,7 @@ It is built to sit in a corner, against a back wall and a right-hand wall that b
 
 This is adapted from [mikecann/workbench](https://github.com/mikecann/workbench), a 1600 × 900 mm metric bench with casters, bolts and an 18 mm ply top. The original has a short build video: [I got Opus 5.5 to plan my first proper woodworking project](https://youtube.com/shorts/RM9BaDnaoLQ).
 
-**[Open the 3D preview](preview.html)** (download it and open it in a browser). Turn the model, hide the plywood or show every screw, and tap a part to name it. It also has the cutting plans, screw list and build order.
+**[Open the 3D preview](preview.html)** (download it and open it in a browser). Turn the model, hide the plywood or show every screw, and tap a part to name it. It also has the cutting plans, screw list and build order. Printed, it makes a four-page shop copy on Letter paper: still views in place of the 3D model, then the cut plans, sheet layouts, screws and build order. **[workbench-plan.pdf](workbench-plan.pdf)** is that copy, ready to print. Opened locally, the page's **Print** button prints it. On claude.ai the page can't print, so the button saves a copy that opens the print dialog. To refresh the PDF after a change: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=workbench-plan.pdf file://$PWD/preview.html`.
 
 > The build guide PDF, `cover.png`, `renders/` and `workbench.blend` still show the original metric bench. They haven't been regenerated for this version yet. Use the preview and `python3 build/model.py` for this one.
 
