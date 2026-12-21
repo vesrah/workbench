@@ -19,13 +19,15 @@ Changes from mikecann/workbench v3.1:
 IN = 25.4
 
 # ---- inputs, in inches ----
-LENGTH, DEPTH = 92.0, 22.0       # outside of the pine frame
+LENGTH, DEPTH = 90.0, 22.0       # outside of the pine frame
 PINE_W, PINE_T = 3.5, 1.5        # 2x4
 T_PLY = 15 / 32                  # "1/2 in" ply
 FRAME_TOP = 36.0                 # top of rails and posts; add your top's thickness for working height
 LOW_Z = (3.5, 7.0)               # lower rail, from the floor
 UP_Z = (FRAME_TOP - PINE_W, FRAME_TOP)
 OUTSIDE_PLY = False              # rear brace J; off for now
+SIDE_BOARDS = True               # N: two 2x4s across the right end, spacing it off the wall and its 7 in molding
+TOP_LEN = 92.0                   # top length, flush with the right side boards
 TOP = True                       # A: 3/4 in MDF top, flush at the back and sides, overhanging the front
 T_TOP = 0.75
 TOP_D = 25.0                     # top depth, front to back
@@ -60,8 +62,11 @@ END_H = FRAME_TOP - LOW_Z[1]                  # end panel: covers the shelf edge
 END_BACK = PINE_T if BACK_BOARDS else (T_BACK if BACK_PANEL else 0)  # end panel also covers the back boards' ends
 END_D = DEPTH + END_BACK
 BACK_FACE = HALF_D + (END_BACK if not OUTSIDE_PLY else T_PLY)  # outside of the back
-SIDE_FACE = HALF_L + (T_PLY if END_PANELS else 0)              # outside of each end
-TOP_L = 2 * SIDE_FACE
+LEFT_FACE = HALF_L + (T_PLY if END_PANELS else 0)              # outside of the left end
+RIGHT_FACE = HALF_L + (PINE_T if SIDE_BOARDS else (T_PLY if END_PANELS else 0))  # outside of the right end
+TOP_L = TOP_LEN
+TOP_X = RIGHT_FACE - TOP_L / 2                                 # top centre: flush at the right
+LEFT_OVER = TOP_L - RIGHT_FACE - LEFT_FACE                     # top past the left end panel
 TOP_Y = BACK_FACE - TOP_D / 2                                  # top centre: flush at the back
 FRONT_OVER = TOP_D - BACK_FACE - HALF_D                        # overhang past the front of the frame
 BACK_PANEL_H = 21.5                           # between the back boards: 10.97 to 32.5 in, less a hair
@@ -126,12 +131,20 @@ def parts():
     for fx, sx in (('l', -1), ('r', 1)):
         if not SHELF_ONE_PIECE:
             add(f'G_{fx}', 'G', 'ply', (SHELF_L, DEPTH, T_PLY), (sx * SHELF_X, 0, LOW_Z[1] + T_PLY / 2))
-        if END_PANELS:
+        if END_PANELS and (sx < 0 or not SIDE_BOARDS):
             add(f'H_{fx}', 'H', 'ply', (T_PLY, END_D, END_H), (sx * (HALF_L + T_PLY / 2), END_BACK / 2, FRAME_TOP - END_H / 2))
+        elif END_PANELS:
+            # Right end panel sits recessed between the side boards, like the back panel.
+            z0 = LOW_Z[1] + T_PLY + PINE_W
+            add(f'H_{fx}', 'H', 'ply', (T_PLY, END_D, BACK_PANEL_H), (HALF_L + T_PLY / 2, END_BACK / 2, (z0 + UP_Z[0]) / 2))
+    if SIDE_BOARDS:
+        nx = HALF_L + PINE_T / 2
+        add('N_l', 'N', 'pine', (PINE_T, END_D, PINE_W), (nx, END_BACK / 2, LOW_Z[1] + T_PLY + PINE_W / 2))
+        add('N_u', 'N', 'pine', (PINE_T, END_D, PINE_W), (nx, END_BACK / 2, sum(UP_Z) / 2))
     if OUTSIDE_PLY:
         add('J', 'J', 'ply', (RAIL, T_PLY, REAR_H), (0, HALF_D + T_PLY / 2, FRAME_TOP - REAR_H / 2))
     if TOP:
-        add('A', 'A', 'mdf', (TOP_L, TOP_D, T_TOP), (0, TOP_Y, FRAME_TOP + T_TOP / 2))
+        add('A', 'A', 'mdf', (TOP_L, TOP_D, T_TOP), (TOP_X, TOP_Y, FRAME_TOP + T_TOP / 2))
     return p
 
 
@@ -209,12 +222,20 @@ def fasteners():
     if END_PANELS:
         # End panels: a grid into both layers of each end leg, plus the rail and back board ends.
         for sx in (-1, 1):
+            recessed = sx > 0 and SIDE_BOARDS
+            zs = (12.5, 17, 20.5, 25.5, 30.5) if recessed else (12.5, 17, 20.5, 25.5, 30.5, 34.25)
             for y in (-OUT_Y, -IN_Y, IN_Y, OUT_Y):
-                for z in (12.5, 17, 20.5, 25.5, 30.5, 34.25):  # clear of the lamination screws
+                for z in zs:  # clear of the lamination screws
                     add('d158', (sx * (HALF_L + T_PLY), y, z), (-sx, 0, 0), 'ends', '')
-            if BACK_BOARDS:
+            if BACK_BOARDS and not recessed:
                 for z in (LOW_Z[1] + T_PLY + PINE_W / 2, sum(UP_Z) / 2):
                     add('d158', (sx * (HALF_L + T_PLY), HALF_D + PINE_T / 2, z), (-sx, 0, 0), 'ends', '')
+    if SIDE_BOARDS:
+        # Side boards: through into both right end legs, clear of the lamination and back board screws.
+        sx_face = HALF_L + PINE_T
+        for y in (-OUT_Y, -IN_Y, IN_Y, OUT_Y):
+            add('d250', (sx_face, y, 8.6 if abs(y) < OUT_Y else 10.3), (-1, 0, 0), 'side', '')
+            add('d250', (sx_face, y, sum(UP_Z) / 2), (-1, 0, 0), 'side', '')
     if TOP:
         # Top: down into both upper long rails, clear of the cross rail and back board screws, and into each upper cross rail.
         ztop = FRAME_TOP + T_TOP
@@ -224,6 +245,9 @@ def fasteners():
         for x in XR_XS:
             for y in (-6, 0, 6):
                 add('d158', (x, y, ztop), (0, 0, -1), 'top', '')
+        if SIDE_BOARDS:
+            for y in (-5, 0, 5):
+                add('d158', (HALF_L + PINE_T / 2, y + END_BACK / 2, ztop), (0, 0, -1), 'top', '')
     if not OUTSIDE_PLY:
         return f
     # Rear brace: along the upper rail, and into all three rear legs.
@@ -316,23 +340,19 @@ def audit():
 
 # 2x4 cutting plan from 8 ft (96 in) boards, 1/8 in kerf. Each tuple is (letter, length in inches).
 BOARD, KERF = 96.0, 0.125
+# This plan is for the current settings; change a setting and the check below says what to recut.
 PINE_PLAN = [
-    dict(count=4, cuts=[('B', 92)]),
-] + ([dict(count=2, cuts=[('K', 92)])] if BACK_BOARDS else []) + ([
-    dict(count=1, cuts=[('C', 36), ('C', 36), ('F', 19), ('E', 3.5)]),
-    dict(count=1, cuts=[('C', 36), ('C', 36), ('F', 19)]),
-    dict(count=2, cuts=[('C', 36), ('F', 19), ('F', 19), ('M', 16), ('E', 3.5)]),
-    dict(count=3, cuts=[('D', 25.5), ('D', 25.5), ('F', 19), ('F', 19), ('E', 3.5)]),
-] if SHELF_ONE_PIECE and SHELF_TO_ENDS else [
+    dict(count=4, cuts=[('B', 90), ('E', 3.5)]),
+    dict(count=2, cuts=[('K', 90), ('E', 3.5)]),
     dict(count=2, cuts=[('C', 36), ('C', 36), ('F', 19)]),
-    dict(count=2, cuts=[('C', 36), ('D', 25.5), ('F', 19), ('E', 3.5), ('E', 3.5)]),
-    dict(count=2, cuts=[('D', 25.5), ('D', 25.5), ('F', 19), ('F', 19), ('E', 3.5)]),
-    dict(count=1, cuts=[('F', 19), ('F', 19), ('F', 19), ('F', 19)]),
-])
+    dict(count=2, cuts=[('C', 36), ('F', 19), ('F', 19), ('M', 16)]),
+    dict(count=3, cuts=[('D', 25.5), ('D', 25.5), ('F', 19), ('F', 19)]),
+    dict(count=1, cuts=[('N', 23.5), ('N', 23.5)]),
+]
 
 # Ply: one 4 x 8 ft sheet and one 2 x 4 ft project panel, both 15/32 in. (letter, length, width) in inches.
 _SHELF_CUTS = [('G', SHELF_FULL, DEPTH)] if SHELF_ONE_PIECE else [('G', SHELF_L, DEPTH), ('G', SHELF_L, DEPTH)]
-_END_CUTS = [('H', END_H, END_D), ('H', END_H, END_D)] if END_PANELS else []
+_END_CUTS = ([('H', END_H, END_D), ('H', BACK_PANEL_H if SIDE_BOARDS else END_H, END_D)]) if END_PANELS else []
 PLY_PLAN = [
     dict(sheet='15/32" ply, 4 x 8 ft', size=(96, 48), cuts=[('J', RAIL, REAR_H)] + _SHELF_CUTS),
     dict(sheet='15/32" ply, 4 x 8 ft', size=(96, 48), cuts=_END_CUTS),
@@ -385,5 +405,6 @@ if __name__ == '__main__':
         print('shelf notches:', frac(NOTCH_W), 'wide x', frac(NOTCH_D), 'deep, centred, both long edges')
     for pl in PLY_PLAN:
         print(pl['sheet'], 'ply ->', [f'{l} {frac(a)} x {frac(b)}' for l, a, b in pl['cuts']])
-    print('frame', frac(LENGTH), 'x', frac(DEPTH), 'x', frac(FRAME_TOP), 'high; with rear brace and end panels',
-          frac(LENGTH + 2 * T_PLY), 'x', frac(DEPTH + T_PLY))
+    print('frame', frac(LENGTH), 'x', frac(DEPTH), 'x', frac(FRAME_TOP), 'high; base outside', frac(LEFT_FACE + RIGHT_FACE), 'x', frac(BACK_FACE + HALF_D))
+    if TOP:
+        print('top', frac(TOP_L), 'x', frac(TOP_D), '; past left panel', frac(LEFT_OVER), '; front overhang', frac(FRONT_OVER), '; overall height', frac(FRAME_TOP + T_TOP))

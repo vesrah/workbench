@@ -9,7 +9,7 @@ import model as M
 OUT = Path(__file__).resolve().parent.parent / 'preview.html'
 
 NAMES = {'B': 'Long rail', 'C': 'Post', 'D': 'Spacer', 'E': 'Foot', 'F': 'Cross rail',
-         'G': 'Shelf', 'H': 'End panel', 'J': 'Rear brace', 'K': 'Back board', 'L': 'Back panel', 'M': 'Shelf support', 'A': 'Top'}
+         'G': 'Shelf', 'H': 'End panel', 'J': 'Rear brace', 'K': 'Back board', 'L': 'Back panel', 'M': 'Shelf support', 'A': 'Top', 'N': 'Side board'}
 USE = {'d250': 'rail-to-leg joints (4 each), laminating feet and spacers to the posts' + (', and the two back boards' if M.BACK_BOARDS else ''),
        'd350': 'through the long rails into the cross rail ends',
        'd158': 'shelf' + (', end panels' if M.END_PANELS else '') + (', back panel' if M.BACK_PANEL and M.T_BACK >= 0.25 else '') + (' and rear brace' if M.OUTSIDE_PLY else '') + (', and down through the top (countersink and pilot the MDF)' if M.TOP else ''),
@@ -105,10 +105,16 @@ if M.BACK_PANEL:
     last += (' Then glue and screw the back panel <b>L</b> onto the back legs, in the gap between the two back boards' + (', the two halves butting on the middle leg' if M.BACK_HALVES else '') + '. '
              'Fit it with the frame square: once on, it holds the frame square along its length.')
 if M.END_PANELS:
-    ply_note += f'. End panels <b>H</b> are {M.frac(M.END_H)} tall × {M.frac(M.END_D)} wide, from the bottom of the shelf to the top of the frame' + (', wide enough to cover the ends of the back boards' if M.BACK_BOARDS else '')
-    last += ' Finish with the end panels <b>H</b>, glued and screwed into the end legs. With the back panel, they hold the frame square in both directions.'
+    ply_note += (f'. The left end panel <b>H</b> is {M.frac(M.END_H)} tall × {M.frac(M.END_D)} wide, from the bottom of the shelf to the top of the frame'
+                 + (', wide enough to cover the ends of the back boards' if M.BACK_BOARDS else ''))
+    if M.SIDE_BOARDS:
+        ply_note += f'. The right one is {M.frac(M.BACK_PANEL_H)} tall, recessed between the side boards'
+    last += ' Then the end panels <b>H</b>, glued and screwed into the end legs. With the back panel, they hold the frame square in both directions.'
+if M.SIDE_BOARDS:
+    last += (' On the right end, screw the two side boards <b>N</b> across the end legs, one level with the top of the shelf and one flush with the frame top, '
+             'with the right end panel between them. Like the back boards, they hold the bench 1½″ off the wall, above the 7″ molding.')
 if M.TOP:
-    ply_note += (f'. The top <b>A</b> is 3/4″ MDF, {M.frac(M.TOP_L)} × {M.frac(M.TOP_D)}: flush with the back and the end panels, '
+    ply_note += (f'. The top <b>A</b> is 3/4″ MDF, {M.frac(M.TOP_L)} × {M.frac(M.TOP_D)}: flush with the back, the right side boards and the left end panel, '
                  f'overhanging the front by {M.frac(M.FRONT_OVER)}')
     last += (' Put the top <b>A</b> on last, flush at the back and both ends. Pilot and countersink every screw: MDF splits near its edges, '
              'so keep screws at least 1″ in.')
