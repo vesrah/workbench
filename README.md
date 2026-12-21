@@ -6,7 +6,7 @@ It is built to sit in a corner, against a back wall and a right-hand wall that b
 
 This is adapted from [mikecann/workbench](https://github.com/mikecann/workbench), a 1600 × 900 mm metric bench with casters, bolts and an 18 mm ply top. The original has a short build video: [I got Opus 5.5 to plan my first proper woodworking project](https://youtube.com/shorts/RM9BaDnaoLQ).
 
-**[Open the 3D preview](preview.html)** (download it and open it in a browser). Turn the model, hide the plywood or show every screw, and tap a part to name it. It also has the cutting plans, screw list and build order. Printed, it makes a four-page shop copy on Letter paper: still views in place of the 3D model, then the cut plans, sheet layouts, screws and build order. **[workbench-plan.pdf](workbench-plan.pdf)** is that copy, ready to print. Opened locally, the page's **Print** button prints it. On claude.ai the page can't print, so the button saves a copy that opens the print dialog. To refresh the PDF after a change: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=workbench-plan.pdf file://$PWD/preview.html`.
+**[Open the 3D preview](preview.html)** (download it and open it in a browser). Turn the model, hide the plywood or show every screw, and tap a part to name it. It also has the cutting plans, the screw list, and a 12-step build order with a picture for each step. The picture shows the bench at the end of that step, with the parts the step adds in red. Printed, it makes a six-page shop copy on Letter paper: still views in place of the 3D model, then the cut plans, sheet layouts, screws and the illustrated steps. **[workbench-plan.pdf](workbench-plan.pdf)** is that copy, ready to print. Opened locally, the page's **Print** button prints it. On claude.ai the page can't print, so the button saves a copy that opens the print dialog. To refresh the PDF after a change: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=workbench-plan.pdf file://$PWD/preview.html`.
 
 > The build guide PDF, `cover.png`, `renders/` and `workbench.blend` still show the original metric bench. They haven't been regenerated for this version yet. Use the preview and `python3 build/model.py` for this one.
 
@@ -56,7 +56,7 @@ On the back, one 2×4 runs along the shelf line and a second is doubled onto the
 
 ### Order that matters
 
-The one-piece shelf can only go in from the top, before the **front upper long rail** is fitted. Build the front frame without its upper rail. Join the frames with the lower cross rails, and screw in the end shelf supports. Then lower the shelf in, back edge first and tilted, under the back upper rail; its notches slide down round the legs. Fit the front upper rail and the upper cross rails, square the frame, and screw the shelf down. The back boards, back panel, right side boards and end panels go on next, and the top last.
+The one-piece shelf can only go in from the top, before the **front upper long rail** is fitted. Build the front frame without its upper rail. Join the frames with the lower cross rails, and screw in the end shelf supports. Then lower the shelf in, back edge first and tilted, under the back upper rail; its notches slide down round the legs. Fit the front upper rail and the upper cross rails, square the frame, and screw the shelf down. The back boards, back panel, right side boards and end panels go on next, and the top last. The preview breaks this into 12 illustrated steps.
 
 ## Making changes
 
@@ -78,7 +78,7 @@ Every size and option lives in `build/model.py`, written in inches. Switches nea
 | File | What it does |
 |---|---|
 | `build/model.py` | All part sizes, screw positions, the 2×4 and plywood cutting plans, and a clash check. Run `python3 build/model.py` to check that no parts overlap, every screw tip ends in timber, and the cut list matches the parts. The 2×4 cutting plan is written for the current settings, so after changing one the check tells you which pieces to re-plan. |
-| `build/make_preview.py` | Writes `preview.html` from the model. Run `python3 build/make_preview.py` after any change. |
+| `build/make_preview.py` | Writes `preview.html` from the model. Run `python3 build/make_preview.py` after any change. It also holds the build steps (`STEPS`): each lists the parts it adds, and the step pictures are drawn from those. The steps are written for the current settings; the script stops if a setting changes or a part is missing from the steps. |
 | `build/render.py` | Draws the guide's line-art renders in Blender 5.2 with Freestyle. Run `blender -b --factory-startup --python build/render.py`. Not yet run for this version. |
 | `build/shots.py` | Camera angles and highlighted parts for each render. |
 | `build/make_pages.py` | Builds the A4 guide pages as SVG in `pages/`. Its text still describes the original bench. |

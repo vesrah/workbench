@@ -80,45 +80,67 @@ DATA = dict(parts=parts, screws=screws, cuts=cut_rows, boards=boards, ply=ply, h
             problems=audit['problems'], gap=audit['min_shaft_gap_mm'])
 
 html = (Path(__file__).resolve().parent / 'preview.template.html').read_text()
+# ---- plywood note ----
+ply_note = 'one 4 × 8 ft sheet for the shelf and both end panels'
+ply_note += f'. The shelf is one piece, notched {M.frac(M.NOTCH_W)} wide × {M.frac(M.NOTCH_D)} deep at the centre of both long edges'
+ply_note += f', and {M.frac(M.NOTCH_E)} × {M.frac(M.NOTCH_D)} at all four corners round the end legs'
+ply_note += f'. The back panel <b>L</b> is two {M.frac(M.HALF_L)} × {M.frac(M.BACK_PANEL_H)} halves from the 5 × 5 ft sheet of 15/32″ on hand, meeting on the middle leg'
+ply_note += (f'. The left end panel <b>H</b> is {M.frac(M.END_H)} tall × {M.frac(M.END_D)} wide, from the bottom of the shelf to the top of the frame'
+             ', wide enough to cover the ends of the back boards')
+ply_note += f'. The right one is {M.frac(M.BACK_PANEL_H)} tall, recessed between the side boards'
+ply_note += (f'. The top <b>A</b> is 3/4″ MDF, {M.frac(M.TOP_L)} × {M.frac(M.TOP_D)}: flush with the back, the right side boards and the left end panel, '
+             f'overhanging the front by {M.frac(M.FRONT_OVER)}')
+
+# ---- build steps, each drawn from the model: the parts fitted so far, with this step's parts in red ----
+# Written for the current settings; check them again if you change any of these.
+assert (M.SHELF_ONE_PIECE, M.SHELF_TO_ENDS, M.BACK_BOARDS, M.BACK_PANEL, M.BACK_HALVES,
+        M.END_PANELS, M.SIDE_BOARDS, M.TOP, M.OUTSIDE_PLY) == (True,) * 8 + (False,), 'rewrite STEPS for these settings'
+IDS = [q['id'] for q in M.parts()]
+def pick(*pre, side=''):
+    return [i for i in IDS if i.startswith(pre) and i.endswith(side)]
+STEPS = [
+    ('Build the back frame', 'back', pick('C_', 'D_', 'E_', side='b') + ['B_ub', 'B_lb'],
+     'Lay three posts <b>C</b> flat, the end ones flush with the ends of the rails. Lay the outer layer on top: '
+     'foot <b>E</b>, lower long rail <b>B</b>, spacer <b>D</b> and upper long rail <b>B</b>, butted end to end up each post. '
+     'Glue everything. Drive four 2½″ screws through each rail into each post, in a square 1¾″ apart, and 2½″ screws through the feet and spacers.'),
+    ('Build the front frame, but leave its upper rail off', 'iso', pick('C_', 'D_', 'E_', side='f') + ['B_lf'],
+     'Same as the back, with posts, feet, spacers and the lower rail. Leave the front upper rail off for now: the one-piece shelf goes in through that gap.'),
+    ('Join them with the lower cross rails', 'iso', pick('F_l'),
+     'Stand both frames up, 22″ apart outside to outside. Fit six lower cross rails <b>F</b>: at each end leg, either side of the middle legs, '
+     'and halfway along each bay. Drive two 3½″ screws through the long rail into each end of each cross rail.'),
+    ('Add the shelf supports', 'iso', pick('M_'),
+     'Lay a 16″ 2×4 <b>M</b> flat between the front and back legs at each end, its top level with the top of the lower rails. '
+     'Hold it with three 2½″ screws through the end cross rail into its edge. These carry the shelf out to the ends.'),
+    ('Drop in the shelf', 'iso', ['G'],
+     'Tilt the one-piece shelf <b>G</b>, back edge first, under the back upper rail and lower it in through the open front. '
+     'The centre notches go round the middle legs and the corner notches round the end legs. Don\'t screw it down yet.'),
+    ('Close the top of the frame', 'iso', ['B_uf'] + pick('F_u'),
+     'Screw on the front upper rail <b>B</b>, four 2½″ screws into each post. Fit the six upper cross rails <b>F</b> with two 3½″ screws into each end. '
+     'Square the frame so the diagonals are equal, then screw the shelf down into the lower cross rails and supports with 1-5/8″ screws.'),
+    ('Fit the back boards', 'back', pick('K_'),
+     'Screw one 90″ back board <b>K</b> across the back legs with its bottom level with the top of the shelf, two 2½″ screws per leg. '
+     'Double the other over the back upper rail, screwed through into it in pairs. Together they hold the bench 1½″ off the wall, above the 7″ molding.'),
+    ('Fit the back panel', 'back', pick('L_'),
+     'Check the frame is still square. Glue and screw the two 45″ halves <b>L</b> onto the back legs in the gap between the back boards, '
+     'butting on the middle leg, with 1-5/8″ screws. The panel now holds the frame square along its length.'),
+    ('Fit the left end panel', 'back', ['H_l'],
+     f'Glue and screw the {M.frac(M.END_H)} × {M.frac(M.END_D)} end panel <b>H</b> onto the left end legs, from the bottom of the shelf to the frame top, '
+     'covering the ends of the back boards. Use 1-5/8″ screws.'),
+    ('Fit the right side boards', 'iso', pick('N_'),
+     'Screw two 23½″ side boards <b>N</b> across the right end legs: one with its bottom level with the top of the shelf, one flush with the frame top. '
+     'Use four 2½″ screws each. Like the back boards, they space the bench off the right wall, above the molding.'),
+    ('Fit the right end panel', 'iso', ['H_r'],
+     f'Glue and screw the {M.frac(M.BACK_PANEL_H)} × {M.frac(M.END_D)} panel <b>H</b> onto the right end legs, in the gap between the side boards, with 1-5/8″ screws. '
+     'With the back panel and the left end, the frame is now square in both directions.'),
+    ('Put the top on', 'iso', ['A'],
+     f'Lay the {M.frac(M.TOP_L)} × {M.frac(M.TOP_D)} MDF top <b>A</b> flush with the back and both ends. It overhangs the front by {M.frac(M.FRONT_OVER)}. '
+     'Pilot and countersink, then screw down into the upper rails, cross rails and the upper side board with 1-5/8″ screws. Keep screws at least 1″ from the edges, where MDF splits.'),
+]
+_seen = [i for _, _, ids, _ in STEPS for i in ids]
+assert sorted(_seen) == sorted(IDS), ('every part in exactly one step', set(IDS) ^ set(_seen))
+DATA['steps'] = [dict(t=t, v=v, add=ids, x=x) for t, v, ids, x in STEPS]
 html = html.replace('/*DATA*/null', json.dumps(DATA, separators=(',', ':')))
-if M.OUTSIDE_PLY:
-    ply_note, last = 'one 4 × 8 ft sheet and one 2 × 4 ft project panel', 'Drop in the two shelf panels <b>G</b>, then the end panels <b>H</b> and the rear brace <b>J</b>, which square the frame.'
-else:
-    ply_note, last = ('one 4 × 8 ft sheet for the shelf and both end panels' if M.END_PANELS else 'one 4 × 8 ft sheet for the shelf'), 'Square the frame (equal diagonals), then drop in the two shelf panels <b>G</b> and screw them down. With no end panels or rear brace, the shelves and screwed joints are all that keep it square.'
-if M.SHELF_ONE_PIECE:
-    last = ((f'First screw a flat 16″ 2×4 <b>M</b> between the end posts at each end, its top level with the lower rails, with three 2½″ screws through the end cross rail into its edge. ' if M.SHELF_TO_ENDS else '')
-            + 'The one-piece shelf <b>G</b> drops in from the top, but only before the front upper long rail <b>B</b> goes on. '
-            'So build the front frame without its upper rail, join the frames with the lower cross rails, then lower the shelf in, back edge first and tilted, under the back upper rail. '
-            'Its notches slide down round the middle legs. Then screw on the front upper rail and fit the upper cross rails. '
-            'Square the frame (equal diagonals) before screwing the shelf down.')
-    ply_note += f'. The shelf is one piece, notched {M.frac(M.NOTCH_W)} wide × {M.frac(M.NOTCH_D)} deep at the centre of both long edges'
-    if M.SHELF_TO_ENDS:
-        ply_note += f', and {M.frac(M.NOTCH_E)} × {M.frac(M.NOTCH_D)} at all four corners round the end legs'
-if M.BACK_BOARDS:
-    last += (' Then screw the back boards <b>K</b> to the back face: one sitting level with the top of the shelf, into the three back legs, '
-             'and one doubled over the back upper rail, screwed through into it in pairs.')
-if M.BACK_PANEL:
-    if M.BACK_HALVES:
-        ply_note += f'. The back panel <b>L</b> is two {M.frac(M.HALF_L)} × {M.frac(M.BACK_PANEL_H)} halves from the 5 × 5 ft sheet of 15/32″ on hand, meeting on the middle leg'
-    else:
-        ply_note += f'. Plus one 4 × 8 ft sheet of 1/8″ ply for the back panel <b>L</b>, {M.frac(M.RAIL)} × {M.frac(M.BACK_PANEL_H)}'
-    last += (' Then glue and screw the back panel <b>L</b> onto the back legs, in the gap between the two back boards' + (', the two halves butting on the middle leg' if M.BACK_HALVES else '') + '. '
-             'Fit it with the frame square: once on, it holds the frame square along its length.')
-if M.END_PANELS:
-    ply_note += (f'. The left end panel <b>H</b> is {M.frac(M.END_H)} tall × {M.frac(M.END_D)} wide, from the bottom of the shelf to the top of the frame'
-                 + (', wide enough to cover the ends of the back boards' if M.BACK_BOARDS else ''))
-    if M.SIDE_BOARDS:
-        ply_note += f'. The right one is {M.frac(M.BACK_PANEL_H)} tall, recessed between the side boards'
-    last += ' Then the end panels <b>H</b>, glued and screwed into the end legs. With the back panel, they hold the frame square in both directions.'
-if M.SIDE_BOARDS:
-    last += (' On the right end, screw the two side boards <b>N</b> across the end legs, one level with the top of the shelf and one flush with the frame top, '
-             'with the right end panel between them. Like the back boards, they hold the bench 1½″ off the wall, above the 7″ molding.')
-if M.TOP:
-    ply_note += (f'. The top <b>A</b> is 3/4″ MDF, {M.frac(M.TOP_L)} × {M.frac(M.TOP_D)}: flush with the back, the right side boards and the left end panel, '
-                 f'overhanging the front by {M.frac(M.FRONT_OVER)}')
-    last += (' Put the top <b>A</b> on last, flush at the back and both ends. Pilot and countersink every screw: MDF splits near its edges, '
-             'so keep screws at least 1″ in.')
-html = html.replace('{{PLY_NOTE}}', ply_note).replace('{{BUILD_LAST}}', last)
+html = html.replace('{{PLY_NOTE}}', ply_note)
 html = html.replace('{{FRAME}}', f'{M.frac(M.LENGTH)} × {M.frac(M.DEPTH)} × {M.frac(M.FRAME_TOP)}')
 html = html.replace('{{TOPLINE}}', f'With the 3/4″ MDF top: {M.frac(M.TOP_L)} × {M.frac(M.TOP_D)} × {M.frac(M.FRAME_TOP + M.T_TOP)} high overall.' if M.TOP else 'Ready for your top.')
 OUT.write_text(html)

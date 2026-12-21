@@ -46,6 +46,12 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .ok{color:var(--acc);font-weight:700}
 footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 #shots{display:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 24px;counter-reset:st}
+.steps li{counter-increment:st;break-inside:avoid}
+.steps img,.steps .ph{width:100%;aspect-ratio:16/10;display:block;border:1px solid var(--line);border-radius:4px;background:#fff}
+.steps h3{font-size:18px;line-height:1.2;margin:10px 0 4px;display:flex;gap:10px;align-items:baseline}
+.steps h3::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.steps p{margin:0;font-size:15px}
 .figs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .figs figure{margin:0;break-inside:avoid}
 .figs img{width:100%;display:block;border:1px solid var(--line);border-radius:4px}
@@ -71,8 +77,9 @@ footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
   .sheets{gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
   .sheet div{font-size:9pt}
   .figs{grid-template-columns:1fr 1fr!important}
-  .two{display:block}
-  .two>div+div{margin-top:16px}
+  .steps{grid-template-columns:1fr 1fr!important;gap:16px 18px}
+  .steps h3{font-size:12pt}
+  .steps p{font-size:10pt}
   .stack thead{display:table-header-group!important}
   .stack tr{display:table-row!important}
   .stack td{display:table-cell!important;padding:6px 8px!important;border-bottom:1px solid var(--line)!important}
@@ -81,7 +88,7 @@ footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
   .scroll{overflow:visible}
   footer{padding:12px 0 0}
 }
-@media(max-width:860px){.hero,.sheets,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero,.sheets{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
 <script data-keep>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -132,21 +139,16 @@ footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
   <div class="sheets" id="sheets"></div>
 </section>
 
-<section class="two">
-  <div>
-    <h2>Screws</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Screw</th><th>Need</th><th>Where</th></tr></thead><tbody id="hw"></tbody></table></div>
-    <p class="cap">Buy about 10% extra. Exterior wood glue goes on every lamination and rail-to-leg joint.</p>
-  </div>
-  <div>
-    <h2>Build order</h2>
-    <ol>
-      <li>Lay three posts <b>C</b> flat, then the long rails <b>B</b>, spacers <b>D</b> and feet <b>E</b> on top as the outer layer. Glue and screw. Make two frames.</li>
-      <li>Drive four 2½″ screws through each rail into each post, in a square 1¾″ apart.</li>
-      <li>Stand the frames up. Fit six upper cross rails <b>F</b> with two 3½″ screws through the long rail into each end. Then the six lower ones.</li>
-      <li>{{BUILD_LAST}}</li>
-    </ol>
-  </div>
+<section>
+  <h2>Screws</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Screw</th><th>Need</th><th>Where</th></tr></thead><tbody id="hw"></tbody></table></div>
+  <p class="cap">Buy about 10% extra. Exterior wood glue goes on every lamination and rail-to-leg joint.</p>
+</section>
+
+<section>
+  <h2>Build order</h2>
+  <p class="sub">Each picture shows the bench at the end of the step. The parts in red are the ones that step adds.</p>
+  <ol class="steps" id="steps"></ol>
 </section>
 <footer>Nobody has load-tested this. Check the joints before mounting a vice or a machine. Regenerate this page with <code>python3 build/make_preview.py</code> after changing <code>build/model.py</code>.</footer>
 </main>
@@ -207,6 +209,8 @@ $('sheets').innerHTML = D.ply.map(s => {
     };
   });
 }
+
+$('steps').innerHTML = D.steps.map((s, i) => `<li><div class="ph" id="st${i}" role="img" aria-label="Step ${i + 1}: ${esc(s.t)}"></div><h3>${esc(s.t)}</h3><p>${s.x}</p></li>`).join('');
 
 $('hw').innerHTML = D.hw.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${h.n}</td><td>${esc(h.use)}</td></tr>`).join('');
 
@@ -297,23 +301,33 @@ else {
     cam.aspect = w / h; cam.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(size); ro.observe(view); size();
-  // still pictures for the printed page
-  const snap = (k, showTop, showPly, zoom) => {
-    const W = 1400, H = 760;
-    renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  // still pictures: the print views, and one per build step (parts so far, this step's parts in red)
+  const shot = (k, zoom, show, hi, W = 1400, H = 760) => {
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0xffffff, 1);
     cam.aspect = W / H; cam.updateProjectionMatrix(); go(k);
     cam.position.sub(ctl.target).multiplyScalar(zoom).add(ctl.target); cam.lookAt(ctl.target);
-    const was = [topGroup.visible, plyGroup.visible, scrGroup.visible];
-    topGroup.visible = showTop; plyGroup.visible = showPly; scrGroup.visible = false;
+    const groups = [topGroup.visible, plyGroup.visible, scrGroup.visible];
+    topGroup.visible = plyGroup.visible = true; scrGroup.visible = false;
+    for (const m of meshes) { m.visible = show(m.userData.id); if (hi && hi.has(m.userData.id)) m.material = mat.hi; }
     renderer.render(scene, cam);
-    const url = renderer.domElement.toDataURL('image/png');
-    [topGroup.visible, plyGroup.visible, scrGroup.visible] = was;
+    const url = renderer.domElement.toDataURL('image/jpeg', 0.85);
+    for (const m of meshes) { m.visible = true; m.material = mat[m.userData.k]; }
+    [topGroup.visible, plyGroup.visible, scrGroup.visible] = groups;
     return url;
   };
-  const figs = [['iso', true, true, 'Front corner', 0.8], ['back', true, true, 'Back corner', 0.8],
-                ['end', true, true, 'Right end', 0.75], ['iso', false, false, 'Frame only, top and plywood off', 0.8]];
+  const all = () => true, bare = id => !/^[AGHLJ]/.test(id);
+  const figs = [['iso', 0.8, all, 'Front corner'], ['back', 0.8, all, 'Back corner'],
+                ['end', 0.75, all, 'Right end'], ['iso', 0.8, bare, 'Frame only, top and plywood off']];
   const keep = [cam.position.clone(), ctl.target.clone()];
-  $('figs').innerHTML = figs.map(([k, t, p, c, z]) => `<figure><img alt="${esc(c)}" src="${snap(k, t, p, z)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+  $('figs').innerHTML = figs.map(([k, z, f, c]) => `<figure><img alt="${esc(c)}" src="${shot(k, z, f)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+  const done = new Set();
+  D.steps.forEach((s, i) => {
+    const add = new Set(s.add); s.add.forEach(id => done.add(id));
+    const img = new Image(); img.alt = `Step ${i + 1}: ${s.t}`;
+    img.src = shot(s.v, 0.8, id => done.has(id), add, 1120, 700);
+    $('st' + i).replaceWith(img);
+  });
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   cam.position.copy(keep[0]); ctl.target.copy(keep[1]); size();
   const loop = () => { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); };
