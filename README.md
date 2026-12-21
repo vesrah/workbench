@@ -1,6 +1,6 @@
 # Workbench, 92″ three-leg-pair version
 
-A 92 in workbench with a 2×4 frame, held together with deck screws and glue. It has three pairs of legs, a one-piece plywood shelf, plywood end panels, a 1/8 in plywood back and a 3/4 in MDF top. There are no casters.
+A 92 in workbench with a 2×4 frame, held together with deck screws and glue. It has three pairs of legs, a one-piece plywood shelf, plywood end panels, a plywood back and a 3/4 in MDF top. There are no casters.
 
 This is adapted from [mikecann/workbench](https://github.com/mikecann/workbench), a 1600 × 900 mm metric bench with casters, bolts and an 18 mm ply top. The original has a short build video: [I got Opus 5.5 to plan my first proper woodworking project](https://youtube.com/shorts/RM9BaDnaoLQ).
 
@@ -18,13 +18,12 @@ This is adapted from [mikecann/workbench](https://github.com/mikecann/workbench)
 
 - 13 × 2×4 at 8 ft
 - One 4 × 8 ft sheet of 15/32 in ("1/2 in") plywood: the shelf and both end panels
-- One 4 × 8 ft sheet of 1/8 in plywood: the back panel
+- One 5 × 5 ft sheet of 15/32 in plywood (already on hand): the two back panel halves
 - One 4 × 8 ft sheet of 3/4 in MDF: the top
 - Screws, plus about 10% spare:
   - 48 × #10 × 3-1/2 in deck screws: through the long rails into the cross rail ends
   - 106 × #9 × 2-1/2 in deck screws: rail-to-leg joints, laminating the legs, the back boards and shelf supports
-  - 118 × #8 × 1-5/8 in deck screws: shelf, end panels and top
-  - 18 × #6 × 3/4 in washer-head screws: the 1/8 in back panel
+  - 142 × #8 × 1-5/8 in deck screws: shelf, end panels, back panel and top
 - Exterior wood glue
 
 ## Parts
@@ -41,7 +40,7 @@ This is adapted from [mikecann/workbench](https://github.com/mikecann/workbench)
 | A | Top | 3/4 MDF, 92-15/16 × 25 in | 1 |
 | G | Shelf | 15/32 ply, 92 × 22 in, notched round all six legs | 1 |
 | H | End panel | 15/32 ply, 29 × 23-1/2 in | 2 |
-| L | Back panel | 1/8 ply, 92 × 21-1/2 in | 1 |
+| L | Back panel half | 15/32 ply, 46 × 21-1/2 in | 2 |
 
 ## How it's built
 
@@ -49,7 +48,7 @@ Each leg is two layers of 2×4: a full-height post, with a foot and a spacer out
 
 The shelf is one piece of ply. It is notched round the middle legs and at all four corners round the end legs, so it runs out flush with the ends. Flat 2×4 supports between the end posts carry its ends.
 
-On the back, one 2×4 runs along the shelf line and a second is doubled onto the back upper rail. The 1/8 in back panel fills the gap between them. Plywood end panels cover each end from the bottom of the shelf to the top. The MDF top is screwed down into both upper long rails and every upper cross rail. Pilot and countersink each screw, and keep them at least 1 in from the edges, because MDF splits.
+On the back, one 2×4 runs along the shelf line and a second is doubled onto the back upper rail. The back panel fills the gap between them. It is two 46 in halves of 15/32 in ply, cut from a 5 × 5 ft sheet, that butt together on the middle leg; each edge gets its own column of screws. Plywood end panels cover each end from the bottom of the shelf to the top. The MDF top is screwed down into both upper long rails and every upper cross rail. Pilot and countersink each screw, and keep them at least 1 in from the edges, because MDF splits.
 
 ### Order that matters
 
@@ -66,7 +65,7 @@ Every size and option lives in `build/model.py`, written in inches. Switches nea
 | `SHELF_ONE_PIECE` | One notched shelf, or two panels that slide in from the front |
 | `SHELF_TO_ENDS` | Shelf runs out to the outside of the end legs, on flat supports |
 | `BACK_BOARDS` | The two 2×4s on the back |
-| `BACK_PANEL` | The 1/8 in back panel |
+| `BACK_PANEL`, `T_BACK`, `BACK_HALVES` | The back panel, its thickness, and whether it is two halves meeting on the middle leg |
 | `END_PANELS` | The plywood end panels |
 | `TOP`, `T_TOP`, `TOP_D` | The MDF top, its thickness and depth. It sits flush at the back and sides and overhangs the front |
 | `OUTSIDE_PLY` | The original plywood rear brace. It can't be used with the back boards |

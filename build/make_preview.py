@@ -12,8 +12,8 @@ NAMES = {'B': 'Long rail', 'C': 'Post', 'D': 'Spacer', 'E': 'Foot', 'F': 'Cross 
          'G': 'Shelf', 'H': 'End panel', 'J': 'Rear brace', 'K': 'Back board', 'L': 'Back panel', 'M': 'Shelf support', 'A': 'Top'}
 USE = {'d250': 'rail-to-leg joints (4 each), laminating feet and spacers to the posts' + (', and the two back boards' if M.BACK_BOARDS else ''),
        'd350': 'through the long rails into the cross rail ends',
-       'd158': 'shelf' + (', end panels' if M.END_PANELS else '') + (' and rear brace' if M.OUTSIDE_PLY else '') + (', and down through the top (countersink and pilot the MDF)' if M.TOP else ''),
-       'p075': '1/8 in back panel into the three back legs, with glue on the legs'}
+       'd158': 'shelf' + (', end panels' if M.END_PANELS else '') + (', back panel' if M.BACK_PANEL and M.T_BACK >= 0.25 else '') + (' and rear brace' if M.OUTSIDE_PLY else '') + (', and down through the top (countersink and pilot the MDF)' if M.TOP else ''),
+       'p075': 'back panel into the three back legs, with glue on the legs'}
 
 def outline(p):
     """Plan outline of a sheet with rectangular notches on its long edges, centred, counter-clockwise."""
@@ -98,8 +98,11 @@ if M.BACK_BOARDS:
     last += (' Then screw the back boards <b>K</b> to the back face: one sitting level with the top of the shelf, into the three back legs, '
              'and one doubled over the back upper rail, screwed through into it in pairs.')
 if M.BACK_PANEL:
-    ply_note += f'. Plus one 4 × 8 ft sheet of 1/8″ ply for the back panel <b>L</b>, {M.frac(M.RAIL)} × {M.frac(M.BACK_PANEL_H)}'
-    last += (' Then glue and screw the 1/8″ back panel <b>L</b> onto the back legs, in the gap between the two back boards. '
+    if M.BACK_HALVES:
+        ply_note += f'. The back panel <b>L</b> is two {M.frac(M.HALF_L)} × {M.frac(M.BACK_PANEL_H)} halves from the 5 × 5 ft sheet of 15/32″ on hand, meeting on the middle leg'
+    else:
+        ply_note += f'. Plus one 4 × 8 ft sheet of 1/8″ ply for the back panel <b>L</b>, {M.frac(M.RAIL)} × {M.frac(M.BACK_PANEL_H)}'
+    last += (' Then glue and screw the back panel <b>L</b> onto the back legs, in the gap between the two back boards' + (', the two halves butting on the middle leg' if M.BACK_HALVES else '') + '. '
              'Fit it with the frame square: once on, it holds the frame square along its length.')
 if M.END_PANELS:
     ply_note += f'. End panels <b>H</b> are {M.frac(M.END_H)} tall × {M.frac(M.END_D)} wide, from the bottom of the shelf to the top of the frame' + (', wide enough to cover the ends of the back boards' if M.BACK_BOARDS else '')

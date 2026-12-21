@@ -33,8 +33,9 @@ END_PANELS = True                # H: 15/32 in ply over each end, shelf bottom t
 REAR_H = 12.0                    # rear brace height, down from the frame top
 CLEAR = 1 / 16                   # shelf clearance to each leg
 BACK_BOARDS = True               # K: two 2x4s on the back face, one on the shelf line, one doubling the upper rail
-BACK_PANEL = True                # L: 1/8 in ply on the back face, between the two back boards
-T_BACK = 1 / 8
+BACK_PANEL = True                # L: ply on the back face, between the two back boards
+T_BACK = T_PLY                   # 15/32 in, from the 5 x 5 ft sheet on hand (was 1/8 in)
+BACK_HALVES = True               # two 46 in halves meeting on the middle leg, so they fit a 5 x 5 ft sheet
 SHELF_ONE_PIECE = True           # one shelf notched round the middle legs, not two panels
 SHELF_TO_ENDS = True             # one-piece shelf runs to the outside of the end legs, on flat 2x4 supports M
 
@@ -108,7 +109,11 @@ def parts():
         add('K_u', 'K', 'pine', (RAIL, PINE_T, PINE_W), (0, ky, sum(UP_Z) / 2))
     if BACK_PANEL:
         z0, z1 = LOW_Z[1] + T_PLY + PINE_W, UP_Z[0]
-        add('L', 'L', 'ply', (RAIL, T_BACK, BACK_PANEL_H), (0, HALF_D + T_BACK / 2, (z0 + z1) / 2))
+        if BACK_HALVES:
+            for fx, sx in (('l', -1), ('r', 1)):
+                add(f'L_{fx}', 'L', 'ply', (HALF_L, T_BACK, BACK_PANEL_H), (sx * HALF_L / 2, HALF_D + T_BACK / 2, (z0 + z1) / 2))
+        else:
+            add('L', 'L', 'ply', (RAIL, T_BACK, BACK_PANEL_H), (0, HALF_D + T_BACK / 2, (z0 + z1) / 2))
     if SHELF_ONE_PIECE:
         n = [mm(-NOTCH_W / 2, NOTCH_W / 2, -HALF_D, -HALF_D + NOTCH_D), mm(-NOTCH_W / 2, NOTCH_W / 2, HALF_D - NOTCH_D, HALF_D)]
         if SHELF_TO_ENDS:
@@ -178,10 +183,13 @@ def fasteners():
             for dz in (-1.0, 1.0):
                 add('d250', (x, back, sum(UP_Z) / 2 + dz), (0, -1, 0), 'back', 'b')
     if BACK_PANEL:
-        # Back panel: a column of screws into the spacer of each back leg.
-        for x in LEG_XS:
+        # Back panel: a column of screws into the spacer of each back leg. Where two halves
+        # meet on the middle leg, each edge gets its own column.
+        kind = 'p075' if T_BACK < 0.25 else 'd158'
+        cols = [LEG_XS[0], LEG_XS[2]] + ([-PINE_W / 4, PINE_W / 4] if BACK_HALVES else [0.0])
+        for x in cols:
             for z in (12.5, 17, 20.5, 24.5, 28, 31.5):
-                add('p075', (x, HALF_D + T_BACK, z), (0, -1, 0), 'panel', 'b')
+                add(kind, (x, HALF_D + T_BACK, z), (0, -1, 0), 'panel', 'b')
     # Shelves: into the lower long rails and the lower cross rails.
     top = LOW_Z[1] + T_PLY
     for sx in (-1, 1):
@@ -334,7 +342,8 @@ PLY_PLAN = [
 if TOP:
     PLY_PLAN.append(dict(sheet='3/4" MDF, 4 x 8 ft', size=(96, 48), cuts=[('A', TOP_L, TOP_D)]))
 if BACK_PANEL:
-    PLY_PLAN.append(dict(sheet='1/8" ply, 4 x 8 ft', size=(96, 48), cuts=[('L', RAIL, BACK_PANEL_H)]))
+    PLY_PLAN.append(dict(sheet='15/32" ply, 5 x 5 ft (on hand)', size=(60, 60), cuts=[('L', HALF_L, BACK_PANEL_H)] * 2)
+                    if BACK_HALVES else dict(sheet='1/8" ply, 4 x 8 ft', size=(96, 48), cuts=[('L', RAIL, BACK_PANEL_H)]))
 
 
 def frac(v):
